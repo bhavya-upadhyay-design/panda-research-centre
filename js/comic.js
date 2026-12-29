@@ -1,19 +1,27 @@
-/* A four-panel comic. Each picture wakes up once the one before it has been solved. */
+/* Case studies: short four-panel strips, each ending in an observation. The words live in content.js. */
 (() => {
-  const C = CONTENT.comic, strip = document.querySelector('.strip'), hint = document.querySelector('.comic .hint');
-  const plate = `<span class="dish"><i></i><span class="bisc">${ART.biscuit}</span></span>`;
-  strip.innerHTML = `
-    <button type="button" class="panel p1"><img class="who" src="assets/img/owl.webp" alt="Owl"><span class="say">${C.one.before}</span><span class="table"></span>${plate}</button>
-    <button type="button" class="panel p2" disabled><span class="say">${C.two[0]}</span><span class="creep"><span class="panda" data-eyes="open" data-mouth="smile">${ART.sitting}</span></span><span class="table"></span>${plate}</button>
-    <button type="button" class="panel p3" disabled><span class="say">${C.three.before}</span><span class="culprit"><img src="assets/img/panda-biscuit.webp" alt="The panda, holding the biscuit"></span></button>
-    <button type="button" class="panel p4" disabled><span class="court"><img src="assets/img/panda-laughing.webp" alt="The panda, giggling"><img src="assets/img/owl-winking.webp" alt="Owl, winking"></span><span class="say">${C.four.before}</span><span class="stamp" hidden>${C.four.stamp}</span></button>`;
-  const [a, b, c, d] = strip.children, say = (p, t) => { const s = p.querySelector('.say'); s.textContent = t; s.animate([{ transform: 'scale(.7) rotate(-3deg)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,1.6,.4,1)' }); };
-  let peeks = 0;
-  const wake = (p, n) => { hint.textContent = C.hints[n]; if (!p?.disabled) return; p.disabled = false; setTimeout(() => p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 500); };
-  a.onclick = () => { a.classList.add('done'); say(a, C.one.after); wake(b, 1); };
-  b.onclick = () => { if (peeks >= 3) return; peeks++; b.dataset.peek = peeks; if (peeks < 3) say(b, C.two[peeks]); else { b.querySelector('.panda').dataset.mouth = 'chew'; b.querySelector('.panda').dataset.eyes = 'happy'; b.classList.add('done'); wake(c, 2); } };
-  c.onclick = () => { if (!c.classList.contains('done')) { c.classList.add('done'); say(c, C.three.after); wake(d, 3); } crumbs(c.querySelector('.culprit')); };
-  d.onclick = () => { if (d.classList.contains('done')) return hearts(d, 6); d.classList.add('done'); d.querySelector('.stamp').hidden = false; setTimeout(() => say(d, C.four.after), 550); hint.textContent = C.hints[4]; };
+  const cases = CONTENT.comics, box = document.querySelector('.strip'), picks = document.querySelector('.cases'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ink = '#26312f', cream = '#fae8d1', lens = [[470, 463], [616, 403]];
+  const eye = {
+    open: ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="26" ry="29" fill="${ink}"/><circle cx="${x + 7}" cy="${y - 13}" r="5" fill="${cream}"/>`,
+    flat: ([x, y]) => `<g transform="rotate(-22 ${x} ${y})"><path d="M${x - 25} ${y}a25 27 0 0 0 50 0z" fill="${ink}"/><path d="M${x - 40} ${y}h80" stroke="${ink}" stroke-width="8" stroke-linecap="round"/></g>`,
+    sleep: ([x, y]) => `<path transform="rotate(-22 ${x} ${y})" d="M${x - 27} ${y - 2}q27 26 54 0" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>`,
+  };
+  const draw = c => {
+    if (c.who === 'owl') return `<span class="owlet"><span><img src="assets/img/owl.webp" alt=""><svg viewBox="0 0 1254 1254"><g fill="${cream}"><circle cx="472" cy="463" r="37"/><circle cx="617" cy="403" r="37"/></g>${lens.map(eye[c.eyes || 'open']).join('')}</svg></span></span>`;
+    const art = c.who === 'panda' ? 'sitting' : c.who;
+    return `<span class="panda is-${art}" data-eyes="${c.eyes || 'closed'}" data-mouth="${c.mouth || 'smile'}">${ART[art]}${c.holding ? `<span class="in-paw">${ART[c.holding]}</span>` : ''}</span>`;
+  };
+  const name = c => c.who === 'owl' ? 'Owl' : 'Panda';
+  function show(n) {
+    const c = cases[n];
+    box.innerHTML = `<h2>${c.title}</h2><ol>${c.panels.map(p => `<li class="${p.cast.length > 1 ? 'both' : ''} ${p.from || ''}"><p><span class="sr">${name(p.cast[p.from === 'right' ? p.cast.length - 1 : 0])}: </span>${p.say}</p><div class="cast" aria-hidden="true">${p.cast.map(draw).join('')}</div></li>`).join('')}</ol><p class="observed"><strong>Observation:</strong> ${c.observation}</p>`;
+    [...picks.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  }
+  picks.innerHTML = cases.map((c, i) => `<button type="button" data-i="${i}">${c.title}</button>`).join('');
+  picks.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  box.onclick = e => { const c = e.target.closest('li')?.querySelector('.cast'); if (c && !calm.matches) c.animate([{ transform: 'none' }, { transform: 'scale(1.06,.9)' }, { transform: 'translateY(-9%) scale(.97,1.05)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); };
+  show(0);
 })();
 
 function crumbs(el, x = .6, y = .62) {

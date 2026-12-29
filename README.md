@@ -8,7 +8,7 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 
 | I want to change… | Edit |
 | --- | --- |
-| Words in the field observations or the comic | `js/content.js` |
+| Words in the field observations or the comics | `js/content.js` |
 | Words on the cover, specimen and fin pages | `index.html` |
 | Colours, fonts, sizes | the `:root` block at the top of `css/style.css` |
 | The furry drawings (poses, snacks, plants) | `tools/draw.js`, then run `node tools/draw.js` |

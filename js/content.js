@@ -86,11 +86,26 @@ window.CONTENT = {
     finding: 'No safe upper limit has been found. The research continues.',
   },
 
-  comic: {
-    hints: ['Tap the first picture to begin.', 'Something is moving. Tap again.', 'Tap the suspect.', 'Tap to hear the verdict.', 'Case closed. The biscuit was delicious.'],
-    one:   { before: 'I am placing one biscuit here. For science.', after: 'I will look away for one second.' },
-    two:   ['Hm. Was that a noise?', 'Probably the wind.', 'A very round wind.'],
-    three: { before: 'Where is the biscuit?', after: 'What biscuit?' },
-    four:  { before: 'I have reviewed the evidence.', stamp: 'Not guilty', after: 'Reason: look at him.' },
-  },
+  // Each case is four panels and one observation.
+  // cast: owl, panda, loaf, burrito. Owl eyes: open, flat, sleep. Panda eyes: open, closed, happy; mouth: smile, open, chew, o. holding: any snack drawing.
+  comics: [
+    { title: 'The serious talk', panels: [
+      { say: 'We need to talk.',        cast: [{ who: 'owl', eyes: 'flat' }] },
+      { say: 'Is this about the cake?', cast: [{ who: 'panda', eyes: 'open', mouth: 'o' }] },
+      { say: 'What cake?',              cast: [{ who: 'owl', eyes: 'open' }] },
+      { say: 'What talk?',              cast: [{ who: 'panda', eyes: 'happy', mouth: 'chew', holding: 'cake' }] },
+    ], observation: 'The subject confesses instantly, and always to the wrong crime.' },
+    { title: 'The diet', panels: [
+      { say: 'I am starting a diet.',   cast: [{ who: 'panda', eyes: 'happy', mouth: 'smile' }] },
+      { say: 'Wonderful. When?',        cast: [{ who: 'owl', eyes: 'open' }] },
+      { say: 'After this.',             cast: [{ who: 'panda', eyes: 'happy', mouth: 'chew', holding: 'shawarma' }] },
+      { say: 'This is your third “this”.', cast: [{ who: 'owl', eyes: 'flat' }] },
+    ], observation: 'The diet begins on Monday. He will not say which Monday.' },
+    { title: 'Five more minutes', panels: [
+      { say: 'Time to get up.',         cast: [{ who: 'owl', eyes: 'open' }] },
+      { say: 'Five more minutes.',      cast: [{ who: 'loaf' }] },
+      { say: 'You said that yesterday.', cast: [{ who: 'owl', eyes: 'flat' }] },
+      { say: 'Fine. Five.',             cast: [{ who: 'burrito' }, { who: 'owl', eyes: 'sleep' }], from: 'right' },
+    ], observation: 'One panda minute lasts about an hour. The blanket is very warm.' },
+  ],
 };
