@@ -197,7 +197,7 @@ header { position: absolute; inset: 0 0 auto; height: var(--top); display: grid;
 .cast svg { display: block; width: 112%; margin: 0 -6%; overflow: visible; flex: none; }
 .cast [class^=a-] { transform-box: fill-box; transform-origin: 50% 100%; animation: 1s ease-in-out infinite; }
 .cast .a-tremble { animation-name: tremble; animation-duration: .16s; } @keyframes tremble { 50% { transform: translateX(3px); } }
-.cast .a-munch { animation-name: chomp; animation-duration: .42s; } .cast .a-bite { animation-name: bite; animation-duration: .84s; } @keyframes chomp { 50% { transform: scale(1.012, .982); } } @keyframes bite { 50% { transform: translate(10px, 9px); } }
+.cast .a-munch { animation-name: chomp; animation-duration: .42s; } .cast .a-bite { animation-name: nibble; animation-duration: .84s; } @keyframes chomp { 50% { transform: scale(1.012, .982); } } @keyframes nibble { 50% { transform: translate(10px, 9px); } }
 .cast .a-sneak { animation-name: sneak; animation-duration: 3s; } @keyframes sneak { 0%, 60%, 100% { transform: none; } 75%, 88% { transform: translateX(-34px); } }
 .cast .a-pump { animation-name: pump; animation-duration: .9s; } @keyframes pump { 50% { transform: translateY(12px) scaleY(.93); } }
 .cast .a-jab { transform-origin: 0 100%; animation-name: jab; animation-duration: 1.5s; } @keyframes jab { 0%, 50%, 100% { transform: none; } 15%, 38% { transform: rotate(-9deg); } 27% { transform: rotate(3deg); } }
