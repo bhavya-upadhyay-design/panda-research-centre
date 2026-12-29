@@ -1,21 +1,9 @@
 /* Case studies: short four-panel strips, each ending in an observation. The words live in content.js. */
 (() => {
   const cases = CONTENT.comics, box = document.querySelector('.strip'), picks = document.querySelector('.cases'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const ink = '#26312f', cream = '#fae8d1', lens = [[470, 463], [616, 403]];
-  const eye = {
-    open: ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="26" ry="29" fill="${ink}"/><circle cx="${x + 7}" cy="${y - 13}" r="5" fill="${cream}"/>`,
-    flat: ([x, y]) => `<g transform="rotate(-22 ${x} ${y})"><path d="M${x - 25} ${y}a25 27 0 0 0 50 0z" fill="${ink}"/><path d="M${x - 40} ${y}h80" stroke="${ink}" stroke-width="8" stroke-linecap="round"/></g>`,
-    sleep: ([x, y]) => `<path transform="rotate(-22 ${x} ${y})" d="M${x - 27} ${y - 2}q27 26 54 0" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>`,
-  };
-  const draw = c => {
-    if (c.who === 'owl') return `<span class="owlet"><span><img src="assets/img/owl.webp" alt=""><svg viewBox="0 0 1254 1254"><g fill="${cream}"><circle cx="472" cy="463" r="37"/><circle cx="617" cy="403" r="37"/></g>${lens.map(eye[c.eyes || 'open']).join('')}</svg></span></span>`;
-    const art = c.who === 'panda' ? 'sitting' : c.who;
-    return `<span class="panda is-${art}" data-eyes="${c.eyes || 'closed'}" data-mouth="${c.mouth || 'smile'}">${ART[art]}${c.holding ? `<span class="in-paw">${ART[c.holding]}</span>` : ''}</span>`;
-  };
-  const name = c => c.who === 'owl' ? 'Owl' : 'Panda';
   function show(n) {
     const c = cases[n];
-    box.innerHTML = `<h2>${c.title}</h2><ol>${c.panels.map(p => `<li class="${p.cast.length > 1 ? 'both' : ''} ${p.from || ''}"><p><span class="sr">${name(p.cast[p.from === 'right' ? p.cast.length - 1 : 0])}: </span>${p.say}</p><div class="cast" aria-hidden="true">${p.cast.map(draw).join('')}</div></li>`).join('')}</ol><p class="observed"><strong>Observation:</strong> ${c.observation}</p>`;
+    box.innerHTML = `<h2>${c.title}</h2><ol>${c.panels.map(p => `<li><p><span class="sr">${p.who}: </span>${p.say}</p><div class="cast" aria-hidden="true">${ART[p.art]}</div></li>`).join('')}</ol><p class="observed"><strong>Observation:</strong> ${c.observation}</p>`;
     [...picks.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
   }
   picks.innerHTML = cases.map((c, i) => `<button type="button" data-i="${i}">${c.title}</button>`).join('');

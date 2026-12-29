@@ -1,7 +1,7 @@
 /* Draws the furry SVG illustrations and writes js/art.js.
    Run `node tools/draw.js` after changing a pose. The site itself needs no build. */
 const fs = require('fs'), path = require('path');
-const C = { ink: '#1f2b2c', cream: '#f8e3c9', creamDk: '#ecd0b0', blush: '#ee9f85', pink: '#e5a594', orange: '#ec8451',
+const C = { ink: '#1f2b2c', cream: '#f8e3c9', owl: '#fbecd4', creamDk: '#ecd0b0', blush: '#ee9f85', pink: '#e5a594', orange: '#ec8451',
   green: '#2f5a45', greenLt: '#6f9270', sky: '#5390bb', honey: '#f2b04f', white: '#fffaf0', pad: '#a58d79' };
 let seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const rr = (a, b) => a + (b - a) * R(), f = n => (Math.round(n * 10) / 10).toString();
@@ -158,6 +158,96 @@ function sprig() { let s = P('M20 580Q90 380 120 250T230 20', { stroke: C.green,
 function berries() { let s = P('M40 300Q120 200 230 60', { w: 4, stroke: C.green }); [[92, 230, 30], [150, 164, -10], [196, 104, -30]].forEach(([x, y, r]) => { s += leaf(x, y, r, 92, C.green) + leaf(x, y, r - 150, 84, C.greenLt); });
   return svg(330, 320, s + P('M100 200Q74 190 66 178M88 246Q104 256 112 272', { w: 2.6, stroke: C.green }) + `<circle cx="66" cy="196" r="25" fill="${C.orange}" stroke="${C.ink}" stroke-width="2.4"/><circle cx="112" cy="290" r="22" fill="${C.orange}" stroke="${C.ink}" stroke-width="2.4"/>` + hatch(70, 204, 4, 5, 9) + hatch(114, 296, 4, 5, 8), 'botanical'); }
 
+/* ---------- comic scenes: every panel is its own drawing on a 480 × 480 card ---------- */
+const W2 = C.ink, line = (d, w = 3, c = W2) => P(d, { w, stroke: c });
+const act = (cls, s) => g('a-' + cls, s), at = (x, y, rot, s, k = 1) => g('', s, `translate(${x} ${y}) rotate(${rot}) scale(${k})`);
+const limb = (a, b, c, w0, w1 = w0, bulge = 0) => {                          // a bent, round-ended tube: arms, legs and wings
+  const L = [], Rr = [], n = 16; let end, dir0, dir1;
+  for (let i = 0; i <= n; i++) { const t = i / n, q = k => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k], dq = k => 2 * (1 - t) * (b[k] - a[k]) + 2 * t * (c[k] - b[k]);
+    const x = q(0), y = q(1), dx = dq(0), dy = dq(1), l = Math.hypot(dx, dy) || 1, w = w0 + (w1 - w0) * t + bulge * Math.sin(Math.PI * t); L.push([x + dy / l * w, y - dx / l * w]); Rr.push([x - dy / l * w, y + dx / l * w]); if (!i) dir0 = Math.atan2(dy, dx); dir1 = Math.atan2(dy, dx); }
+  const cap = (p, d, w) => Array.from({ length: 7 }, (_, i) => { const t = d - Math.PI / 2 + (i + 1) / 8 * Math.PI; return [p[0] + Math.cos(t) * w, p[1] + Math.sin(t) * w]; });
+  return [...L, ...cap(c, dir1, w1), ...Rr.reverse(), ...cap(a, dir0 + Math.PI, w0)];
+};
+const arm = (a, b, c, w = 27) => fur(limb(a, b, c, w + 3, w), 'ink', { len: 5 });
+const drops = (...p) => p.map(([x, y, k = 1]) => P(`M${x} ${y}q${-9 * k} ${15 * k} 0 ${20 * k}q${9 * k} ${-5 * k} 0 ${-20 * k}z`, { fill: C.sky, w: 2.2 })).join('');
+const rays = (x, y, r0, r1, a0, a1, n) => { let d = ''; for (let i = 0; i < n; i++) { const t = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; d += `M${f(x + Math.cos(t) * r0)} ${f(y + Math.sin(t) * r0)}L${f(x + Math.cos(t) * r1)} ${f(y + Math.sin(t) * r1)}`; } return line(d, 3.4); };
+const zed = (x, y, k) => line(`M${x} ${y}h${14 * k}l${-14 * k} ${16 * k}h${15 * k}`, 3.4);
+const snack = (n, x, y, k, rot = 0) => at(x, y, rot, g('', food[n], 'translate(-60 -60)'), k);
+const scene = (...s) => svg(480, 480, s.join(''), 'scene');
+
+/* panda face with a single baked expression */
+function face(eyes, mouth, extra = '') {
+  let h = head(); const keep = { eyes, mouths: mouth };
+  h = h.replace(/<g class="eyes [^"]*">.*?<\/g>/g, m => m.includes(`eyes-${eyes}"`) ? m : '').replace(/<g class="mouths [^"]*">.*?<\/g>/g, m => m.includes(`mouth-${mouth}"`) ? m : '');
+  const ring = (x, y, r, px, py, pr) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}"/><circle cx="${x + px}" cy="${y + py}" r="${pr}" fill="${W2}"/>`;
+  const own = { wide: ring(-16, 1, 17, 0, 0, 5) + ring(97, -12, 13, 0, 0, 4.4), side: ring(-15, 2, 14, -8, 1, 5.6) + ring(96, -11, 11.5, -6.5, 1, 5),
+    tight: line('M-32-12l24 14l-24 12', 4, C.cream) + line('M106-24l-18 12l18 10', 4, C.cream), sly: `<path d="M-30 0h32a16 15 0 0 1-32 0zM85-12h25a12.500 12 0 0 1-25 0z" fill="${C.cream}"/><circle cx="-7" cy="6" r="6" fill="${W2}"/><circle cx="102" cy="-6" r="5" fill="${W2}"/>` };
+  const mouths = { wobble: line('M36 60q6-8 12 0t12 0t12 0t12 0', 3.4), grit: P('M36 50h42q4 18-4 20H42q-9-2-6-20z', { fill: C.white, w: 3 }) + line('M46 50v20M57 50v20M68 50v20M36 60h44', 2), sulk: line('M40 62q17-12 34-1', 3.4),
+    stuffed: line('M50 53q8 5 15 0', 3.2) };
+  return h.replace(/<\/g>$/, (own[eyes] || '') + (mouths[mouth] || '') + extra + '</g>');
+}
+const brows = (l, r) => line(l + r, 6);
+const torso = (o = {}) => fur(blob([[84, 340], [122, 264], [238, 240], [352, 264], [394, 344], [388, 418], [326, 456], [150, 458], [88, 418]]), C.cream) + fur(blob([[118, 306], [134, 254], [234, 230], [344, 254], [362, 306], [318, 312], [238, 296], [166, 312]]), 'ink');
+const legs = (dx = 0) => fur(ell(134 - dx, 412, 48, 52, -10), 'ink') + foot(140 - dx, 416, .98, -8) + fur(ell(346 + dx, 412, 48, 52, 10), 'ink') + foot(340 + dx, 416, .98, 10);
+const ground = (rx = 180) => shade(240, 464, rx);
+
+const pandas = {
+  /* caught: both paws on his cheeks, sweating */
+  'panda-caught': () => scene(ground(), torso(), legs(), act('tremble', at(236, 152, -5, face('wide', 'o', brows('M-52-52q16-14 36-8', 'M78-56q16-6 28 6'))) + arm([124, 300], [40, 262], [112, 214], 25) + arm([356, 300], [440, 262], [352, 196], 25)), drops([66, 60, 1.2], [408, 40, 1.1], [434, 92, .8])),
+  /* cheeks full, cake behind his back, looking anywhere else */
+  'panda-innocent': () => scene(ground(), act('sneak', snack('cake', 424, 322, 1, 14)), arm([344, 292], [424, 280], [408, 352], 25), torso(), legs(), act('munch', at(226, 156, 7, face('side', 'stuffed', fur(ell(-46, 66, 40, 34), C.cream, { density: .4 }) + fur(ell(108, 56, 27, 28), C.cream, { density: .4 }) + blush(-52, 66, 24, 14) + blush(112, 56, 13, 10) + P('M28 66q-7 9 3 12q10 3 9-7q-4-8-12-5z', { fill: C.pink, w: 2 })))), arm([120, 290], [104, 350], [190, 372], 25), line('M36 96q-14 10-22 4M46 126q-16 12-28 8', 3.2), dots(6, 176, 430, 290, 456)),
+  /* heroic: standing, sweatband on, fist in the air */
+  'panda-heroic': () => scene(shade(240, 466, 130), fur(limb([184, 392], [172, 430], [160, 446], 38, 34), 'ink'), fur(limb([298, 392], [312, 430], [324, 446], 38, 34), 'ink'), fur(blob([[122, 330], [152, 258], [240, 236], [330, 258], [360, 330], [344, 404], [240, 432], [138, 404]]), C.cream), fur(blob([[140, 300], [156, 250], [240, 228], [324, 250], [342, 300], [300, 306], [240, 290], [182, 306]]), 'ink'),
+    arm([150, 286], [66, 316], [142, 356], 25), act('pump', arm([334, 278], [420, 250], [426, 132], 26) + rays(428, 100, 26, 46, -150, -30, 5)), at(228, 146, -7, face('closed', 'smile', P('M-133-38Q-6-78 130-40L134-14Q0-52-138-10z', { fill: C.orange, w: 3 }) + line('M-20-52v24M14-54v25M-54-45v24M50-50v24', 2) + P('M-130-26l-34 8l10 12l-14 14l36-10z', { fill: C.orange, w: 3 })), .96)),
+  /* flat on the floor against a cushion of his own stomach, mid-feast */
+  'panda-feast': () => scene(shade(240, 462, 226), act('munch', fur(blob([[128, 380], [150, 290], [230, 240], [330, 262], [388, 346], [372, 432], [250, 456], [148, 446]]), C.cream) + fur(blob([[104, 372], [112, 292], [190, 236], [252, 250], [226, 320], [176, 400], [128, 420]]), 'ink')), fur(limb([336, 410], [400, 420], [424, 372], 36, 32), 'ink'), foot(430, 356, .9, 24), fur(limb([252, 428], [330, 452], [366, 412], 34, 32), 'ink'), foot(374, 398, .9, 20),
+    act('munch', at(150, 170, -14, face('happy', 'open'), .95)), act('bite', snack('shawarma', 256, 210, 1.15, -58) + arm([204, 316], [292, 316], [286, 238], 24)), snack('cake', 58, 418, .7, -6), snack('gulab', 326, 330, .62, 8), P('M428 440l22-18l14 20l-12 16zM18 372l18-12l12 14l-14 12z', { fill: C.white, w: 2.4 })),
+  /* under the blanket, one arm out, shooing */
+  'panda-shoo': () => scene(shade(250, 452, 220), P('M12 404Q8 340 60 336H226Q262 350 246 440Q130 462 24 440z', { fill: C.white, w: 3 }), hatch(40, 424, 9, 9, 10), (() => { const b = blob([[150, 330], [218, 240], [330, 222], [436, 268], [470, 370], [458, 448], [300, 458], [168, 450], [136, 400]]); let k = ''; for (let y = 236; y < 450; y += 16) for (let x = 146; x < 470; x += 18) if (inside(b, x - 8, y - 6) && inside(b, x + 10, y + 10)) k += `M${x - 6} ${y}l6 7l6-7`; return act('breathe', P('M' + b.map(p => p.map(f).join(' ')).join('L') + 'Z', { fill: C.pink, w: 3 }) + `<path d="${k}" stroke="${W2}" stroke-width="1.6" fill="none" opacity=".55"/>` + line('M300 232Q262 340 300 456M334 226Q302 340 338 456', 7, C.cream)); })(),
+    at(134, 336, -10, face('tight', 'sulk'), .82), act('wave', arm([262, 330], [330, 232], [276, 130], 25)), line('M222 98q-14 18-6 40M200 86q-20 26-8 62M326 92q18 12 18 34', 3.2)),
+};
+
+/* the owl, drawn so that wings, head and eyes can all move */
+const specs = (kind, look = [0, 0]) => {
+  const pos = [[-44, 6], [44, 6]], lens = pos.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="35" fill="${C.owl}" stroke="${W2}" stroke-width="3.2"/>`).join('') + line('M-10 2q10-9 20 0M-79 0L-116-12M79 0L116-12', 3.2);
+  const e = { open: ([x, y]) => `<ellipse cx="${x + look[0]}" cy="${y + look[1]}" rx="18" ry="20" fill="${W2}"/><circle cx="${x + look[0] + 6}" cy="${y + look[1] - 8}" r="4" fill="${C.cream}"/>`, wide: ([x, y]) => `<circle cx="${x + look[0]}" cy="${y + look[1]}" r="8" fill="${W2}"/>`,
+    flat: ([x, y]) => `<path d="M${x - 18} ${y}a18 20 0 0 0 36 0z" fill="${W2}"/>` + line(`M${x - 33} ${y}h66`, 5), happy: ([x, y]) => line(`M${x - 18} ${y + 7}q18-24 36 0`, 6), sleep: ([x, y]) => line(`M${x - 18} ${y}q18 18 36 0`, 6), tight: ([x, y]) => line(x < 0 ? `M${x - 14} ${y - 13}l26 13l-26 13` : `M${x + 14} ${y - 13}l-26 13l26 13`, 6) }[kind];
+  return lens + pos.map(e).join('');
+};
+const beak = open => open ? P('M-14 38h28l-14 14z', { fill: W2, w: 2 }) + P('M-12 46q12 34 24 0q-12 8-24 0z', { fill: C.orange, w: 3 }) : P('M-12 40h24l-12 22z', { fill: W2, w: 2 });
+const crest = () => [[-14, 176], [4, 178], [22, 180]].map(([x]) => fur(limb([x * .5, -96], [x * .9, -118], [x * 1.9, -134], 8, 3), C.owl, { len: 3, density: 0, edge: 1 })).join('');
+const owlHead = (eyes, { look, open, brow = '', extra = '' } = {}) => crest() + fur(blob([[-122, 8], [-104, -62], [-52, -104], [4, -112], [60, -102], [108, -58], [122, 10], [98, 74], [44, 108], [-44, 108], [-100, 74]]), C.owl, { density: .2, edge: 1, len: 7.5 }) + blush(-84, 50, 17, 9) + blush(84, 50, 17, 9) + specs(eyes, look) + beak(open) + (brow && line(brow, 6)) + extra;
+const wing = (a, b, c, k = 1) => {                                // broad at the shoulder, ending in a fan of long flight feathers
+  const t = Math.atan2(c[1] - b[1], c[0] - b[0]), p = (d, l) => [c[0] + Math.cos(t + d) * l, c[1] + Math.sin(t + d) * l], bk = [c[0] - Math.cos(t) * 26, c[1] - Math.sin(t) * 26];
+  const tips = [[.95, 34], [-.95, 34], [.5, 50], [-.5, 50], [0, 58]].map(([d, l]) => fur(limb(bk, p(d, l * k * .45), p(d * .8, l * k), 15, 5, 5), C.owl, { len: 3.5, density: 0, edge: 1 })).join('');
+  const q = (u, off) => { const n = z => (1 - u) ** 2 * a[z] + 2 * u * (1 - u) * b[z] + u * u * c[z], dx = 2 * (1 - u) * (b[0] - a[0]) + 2 * u * (c[0] - b[0]), dy = 2 * (1 - u) * (b[1] - a[1]) + 2 * u * (c[1] - b[1]), l = Math.hypot(dx, dy) || 1; return [n(0) - dy / l * off, n(1) + dx / l * off]; };
+  let v = ''; for (const [u, off] of [[.38, -14], [.38, 14], [.55, 0], [.7, -13], [.7, 13], [.86, 0]]) { const [x, y] = q(u, off), [x2, y2] = q(Math.min(1, u + .17), off * .9); v += `M${f(x)} ${f(y)}L${f(x2)} ${f(y2)}`; }
+  return tips + fur(limb(a, b, c, 27, 20, 13), C.owl, { len: 6, density: .25, edge: .95 }) + line(v, 2.6);
+};
+const scarf = (tail = [250, 330, 244, 392]) => { const band = blob([[122, 262], [150, 246], [240, 262], [330, 246], [358, 262], [364, 286], [340, 310], [240, 326], [140, 310], [116, 286]]), [x1, y1, x2, y2] = tail, t = limb([266, 296], [x1 + 20, y1], [x2 + 20, y2], 25, 27); const knit = p => { let k = ''; const xs = p.map(q => q[0]), ys = p.map(q => q[1]); for (let y = Math.min(...ys); y < Math.max(...ys); y += 13) for (let x = Math.min(...xs); x < Math.max(...xs); x += 15) if (inside(p, x - 6, y - 3) && inside(p, x + 7, y + 7)) k += `M${f(x - 5)} ${f(y)}l5 6l5-6`; return P('M' + p.map(q => q.map(f).join(' ')).join('L') + 'Z', { fill: C.pink, w: 3 }) + `<path d="${k}" stroke="${W2}" stroke-width="1.7" fill="none" opacity=".65"/>`; }; return knit(t) + knit(band) + line('M150 288Q240 306 332 286', 2.6); };
+const owlFeet = (y = 448) => line(`M200 ${y - 20}v18M200 ${y - 2}l-16 10M200 ${y - 2}l2 13M200 ${y - 2}l17 9M278 ${y - 20}v18M278 ${y - 2}l-16 10M278 ${y - 2}l2 13M278 ${y - 2}l17 9`, 6);
+const owlBody = () => { let v = ''; for (const [x, y] of [[188, 352], [216, 366], [270, 362], [298, 350], [178, 384], [206, 398], [242, 402], [276, 396], [304, 382]]) v += `M${x - 7} ${y}q7 11 14 0`; return fur(blob([[118, 322], [152, 262], [240, 244], [328, 262], [362, 322], [350, 398], [296, 438], [184, 438], [130, 398]]), C.owl, { density: .25, edge: 1, len: 7.5 }) + line(v, 2.4); };
+
+const owls = {
+  /* one wing on the hip, the other pointing */
+  'owl-stern': () => scene(shade(240, 460, 120), owlFeet(), owlBody(), wing([140, 300], [64, 330], [130, 372], .7), at(236, 152, 6, owlHead('flat', { brow: 'M-78-46L-20-30M78-46L20-30' })), scarf(), act('jab', wing([342, 296], [400, 290], [424, 226]) + rays(440, 172, 20, 36, -140, -20, 4))),
+  /* leaning in with a magnifying glass */
+  'owl-inspect': () => scene(shade(230, 460, 130), owlFeet(), owlBody(), wing([140, 304], [104, 360], [128, 402]), g('', scarf([230, 340, 206, 396])), act('peer', at(256, 176, 17, owlHead('open', { look: [8, 4], brow: 'M-74-44q28-20 52-8M22-40q26-6 52 2' })) + line('M330 236L384 330', 13) + line('M330 236L384 330', 6, C.orange) + `<circle cx="300" cy="188" r="59" fill="${C.owl}" stroke="${W2}" stroke-width="9"/><circle cx="306" cy="192" r="37" fill="${W2}"/><circle cx="319" cy="176" r="9" fill="${C.cream}"/>` + line('M262 168q8-20 26-24', 5, C.sky) + wing([344, 316], [416, 372], [384, 318], .7))),
+  /* airborne with joy */
+  'owl-delighted': () => scene(shade(240, 466, 80), act('jump', g('', owlFeet(440) + owlBody() + wing([138, 296], [58, 270], [50, 176], 1.1) + wing([342, 296], [422, 270], [430, 176], 1.1) + at(240, 148, -4, owlHead('happy', { open: true })) + scarf([286, 320, 322, 352]), 'translate(0 -4)')), line('M150 462q-12-10-26-8M330 462q12-10 26-8M196 470v-12M284 470v-12', 3.4), [[34, 74], [446, 66], [96, 28], [392, 22]].map(([x, y]) => line(`M${x - 10} ${y}h20M${x} ${y - 10}v20`, 4, C.orange)).join('')),
+  /* reading out the evidence */
+  'owl-tally': () => scene(shade(240, 460, 120), owlFeet(), owlBody(), at(222, 146, -9, owlHead('flat', { look: [0, 0], brow: 'M-76-34h46M30-44q22-8 46 4' })), scarf([210, 340, 196, 384]), at(330, 340, 7, P('M-62-76H62V80H-62z', { fill: '#b9764c', w: 3.4 }) + P('M-50-60H50V68H-50z', { fill: C.white, w: 2.4 }) + P('M-22-88H22V-66H-22z', { fill: C.honey, w: 3 }) + line('M-30-38v42M-10-40v42M10-38v42', 7, '#b93a22') + line('M-36 30H36M-36 48H12', 3)), wing([140, 300], [92, 356], [170, 372], .8), act('scribble', line('M424 402L372 366', 9, C.orange) + line('M372 366l-8-6', 6) + wing([356, 300], [452, 330], [428, 392], .6))),
+  /* alarm clock overhead, beak wide open */
+  'owl-alarm': () => scene(shade(240, 460, 120), owlFeet(), owlBody(), wing([138, 300], [66, 330], [54, 268]), at(230, 168, -8, owlHead('wide', { open: true, brow: 'M-78-46q28-18 56-4M22-50q28-14 56 4' })), scarf(), wing([342, 298], [440, 280], [424, 150], .5), act('ring', `<circle cx="378" cy="28" r="17" fill="${C.orange}" stroke="${W2}" stroke-width="4"/><circle cx="446" cy="28" r="17" fill="${C.orange}" stroke="${W2}" stroke-width="4"/>` + line('M384 116l-12 16M440 116l12 16', 7) + `<circle cx="412" cy="76" r="48" fill="${C.white}" stroke="${W2}" stroke-width="7"/>` + line('M412 46v30l20 12', 6)), line('M338 40q-16 34 0 70M320 26q-26 48 0 98', 4)),
+  /* heels dug in, hauling on the blanket */
+  'owl-tug': () => scene(shade(200, 462, 130), P('M480 322Q420 306 352 318Q322 326 330 350Q400 372 480 408z', { fill: C.pink, w: 3.4 }) + line('M372 330l6 8l7-7M400 326l6 8l7-7M430 326l6 8l7-7M388 348l6 8l7-7M420 350l6 8l7-7M450 346l6 8l7-7M446 374l6 8l7-7', 2), act('tug', g('', owlFeet() + owlBody() + at(228, 152, -10, owlHead('tight', { brow: 'M-78-40L-22-28M78-40L22-28' })) + scarf([200, 330, 160, 352]) + wing([158, 316], [226, 372], [316, 366], .6) + wing([334, 304], [340, 340], [352, 348], .6), 'rotate(-19 240 452) translate(6 0)')), drops([64, 74, 1.1], [120, 34, .9], [36, 134, .8]), line('M44 420q-18 6-30 0M58 442q-22 8-42 2', 3.6)),
+};
+
+/* both of them, defeated by one blanket */
+const tucked = () => { const b = blob([[14, 330], [90, 298], [240, 306], [390, 296], [466, 332], [474, 440], [240, 466], [8, 440]]); let k = ''; for (let y = 300; y < 460; y += 16) for (let x = 10; x < 474; x += 18) if (inside(b, x - 8, y - 6) && inside(b, x + 10, y + 10)) k += `M${x - 6} ${y}l6 7l6-7`;
+  return scene(P('M10 190Q16 116 90 122H390Q466 118 470 190Q474 300 440 318H40Q6 300 10 190z', { fill: C.white, w: 3.2 }), hatch(420, 150, 5, 9, 12), act('breathe', at(146, 226, -7, face('closed', 'smile'), .88)), at(342, 250, 14, owlHead('sleep'), .8), P('M' + b.map(p => p.map(f).join(' ')).join('L') + 'Z', { fill: C.pink, w: 3.2 }), `<path d="${k}" stroke="${W2}" stroke-width="1.6" fill="none" opacity=".55"/>`, line('M12 366Q240 394 472 366M10 394Q240 424 474 394', 7, C.cream), act('breathe', arm([146, 356], [250, 392], [330, 344], 25)), act('zzz', zed(236, 96, 1) + zed(272, 58, 1.4) + zed(318, 14, 1.8))); };
+
 const art = { sitting: sitting(), koala: sitting({ mid: pillow, cls: 'koala' }), loaf: loaf(), burrito: loaf(true), starfish: starfish(), fern: fern(), sprig: sprig(), berries: berries() };
+for (const [k, make] of Object.entries({ ...pandas, ...owls, tucked })) art[k] = make();
 for (const k in food) art[k] = svg(120, 120, food[k], 'food');
 fs.writeFileSync(path.join(__dirname, '../js/art.js'), '/* Generated by tools/draw.js. Edit that file, not this one. */\nwindow.ART = ' + JSON.stringify(art, null, 1) + ';\n');

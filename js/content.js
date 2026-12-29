@@ -86,26 +86,26 @@ window.CONTENT = {
     finding: 'No safe upper limit has been found. The research continues.',
   },
 
-  // Each case is four panels and one observation.
-  // cast: owl, panda, loaf, burrito. Owl eyes: open, flat, sleep. Panda eyes: open, closed, happy; mouth: smile, open, chew, o. holding: any snack drawing.
+  // Each case is four panels and one observation. Every panel has its own drawing, made in tools/draw.js:
+  // owl-stern, owl-inspect, owl-delighted, owl-tally, owl-alarm, owl-tug, panda-caught, panda-innocent, panda-heroic, panda-feast, panda-shoo, tucked.
   comics: [
     { title: 'The serious talk', panels: [
-      { say: 'We need to talk.',        cast: [{ who: 'owl', eyes: 'flat' }] },
-      { say: 'Is this about the cake?', cast: [{ who: 'panda', eyes: 'open', mouth: 'o' }] },
-      { say: 'What cake?',              cast: [{ who: 'owl', eyes: 'open' }] },
-      { say: 'What talk?',              cast: [{ who: 'panda', eyes: 'happy', mouth: 'chew', holding: 'cake' }] },
+      { who: 'Owl',   say: 'We need to talk.',        art: 'owl-stern' },
+      { who: 'Panda', say: 'Is this about the cake?', art: 'panda-caught' },
+      { who: 'Owl',   say: 'What cake?',              art: 'owl-inspect' },
+      { who: 'Panda', say: 'What talk?',              art: 'panda-innocent' },
     ], observation: 'The subject confesses instantly, and always to the wrong crime.' },
     { title: 'The diet', panels: [
-      { say: 'I am starting a diet.',   cast: [{ who: 'panda', eyes: 'happy', mouth: 'smile' }] },
-      { say: 'Wonderful. When?',        cast: [{ who: 'owl', eyes: 'open' }] },
-      { say: 'After this.',             cast: [{ who: 'panda', eyes: 'happy', mouth: 'chew', holding: 'shawarma' }] },
-      { say: 'This is your third “this”.', cast: [{ who: 'owl', eyes: 'flat' }] },
+      { who: 'Panda', say: 'I am starting a diet.',   art: 'panda-heroic' },
+      { who: 'Owl',   say: 'Wonderful. When?',        art: 'owl-delighted' },
+      { who: 'Panda', say: 'After this.',             art: 'panda-feast' },
+      { who: 'Owl',   say: 'This is your third “this”.', art: 'owl-tally' },
     ], observation: 'The diet begins on Monday. He will not say which Monday.' },
     { title: 'Five more minutes', panels: [
-      { say: 'Time to get up.',         cast: [{ who: 'owl', eyes: 'open' }] },
-      { say: 'Five more minutes.',      cast: [{ who: 'loaf' }] },
-      { say: 'You said that yesterday.', cast: [{ who: 'owl', eyes: 'flat' }] },
-      { say: 'Fine. Five.',             cast: [{ who: 'burrito' }, { who: 'owl', eyes: 'sleep' }], from: 'right' },
+      { who: 'Owl',   say: 'Time to get up.',         art: 'owl-alarm' },
+      { who: 'Panda', say: 'Five more minutes.',      art: 'panda-shoo' },
+      { who: 'Owl',   say: 'You said that yesterday.', art: 'owl-tug' },
+      { who: 'Owl',   say: 'Fine. Five.',             art: 'tucked' },
     ], observation: 'One panda minute lasts about an hour. The blanket is very warm.' },
   ],
 };
