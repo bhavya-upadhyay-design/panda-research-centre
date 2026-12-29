@@ -7,8 +7,6 @@
 
   pages.forEach((p, i) => {
     p.style.zIndex = pages.length - i;
-    const back = document.createElement('div'); back.className = 'reverse'; back.setAttribute('aria-hidden', 'true'); p.append(back);
-    const sh = document.createElement('div'); sh.className = 'shade'; $('.paper', p).append(sh);
     const t = document.createElement('button'); t.type = 'button'; t.textContent = p.dataset.tab; t.onclick = () => go(i); tabs.append(t);
   });
 
@@ -22,33 +20,38 @@
     try { history.replaceState(null, '', at < 0 ? location.pathname + location.search : '#' + pages[at].id); } catch {}
   }
 
-  const turn = (el, forward, ms) => {
-    // a sheet bends a little as it lifts, then lands flat on the far side
-    const k = [
-      { transform: 'rotateY(0deg) skewY(0deg)', offset: 0 }, { transform: 'rotateY(-42deg) skewY(-2.4deg)', offset: .28 },
-      { transform: 'rotateY(-104deg) skewY(-3.4deg)', offset: .6 }, { transform: 'rotateY(-180deg) skewY(0deg)', offset: 1 }];
-    return el.animate(forward ? k : k.slice().reverse().map(f => ({ ...f, offset: 1 - f.offset })), { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
-  };
-  const shadow = (p, on, ms) => $('.shade', p).animate([{ opacity: on ? .5 : 0 }, { opacity: on ? 0 : .5 }], { duration: ms, easing: 'ease-out' });
+  /* sheets that have been turned lie behind the folder, their edges just showing */
+  const stack = $('.stack'), tints = ['var(--blue)', 'var(--peach)', 'var(--forest)', 'var(--honey)', 'var(--blue)'];
+  function tuck(n, animate) {
+    while (stack.children.length > n) stack.lastChild.remove();
+    while (stack.children.length < n) { const i = stack.children.length, s = document.createElement('i'), rest = `translate(${(i + 1) * 3}px,${(i + 1) * 4}px) rotate(${[.12, -.1, .16, -.06, .1][i % 5]}deg)`;
+      s.style.cssText = `background-color:${tints[i % tints.length]};z-index:${-i};transform:${rest}`; stack.append(s);
+      if (animate) s.animate([{ transform: 'none' }, { transform: `translate(${(i + 1) * 3 + 9}px,${(i + 1) * 4 + 5}px) rotate(.5deg)`, offset: .45 }, { transform: rest }], { duration: 520, easing: 'ease-out' }); }
+  }
+  async function turn(el, forward, n, ms = 1200) {
+    body.classList.add('flipping'); if (!forward) tuck(n);
+    if (forward) setTimeout(() => tuck(n, true), ms * .86);
+    const clear = await window.curl(book, el, { forward, ms, paper: el === cover ? '#6ba0c6' : '#f3e6cf' }); body.classList.remove('flipping'); return clear;
+  }
 
   async function go(to) {
     if (busy || to === at) return; if (to >= pages.length) to = -1; if (to < -1 || to === at) return;
     busy = true; window.closeNote(false); const from = at, closing = to < 0;
     if (to >= 0) $('.paper', pages[to]).scrollTop = 0;
-    if (still.matches) { at = to; body.classList.toggle('opened', at >= 0); settle(); (at < 0 ? cover : pages[at]).animate([{ opacity: 0 }, { opacity: 1 }], 200); enter(); busy = false; return; }
+    if (still.matches) { at = to; body.classList.toggle('opened', at >= 0); tuck(at + 1); settle(); (at < 0 ? cover : pages[at]).animate([{ opacity: 0 }, { opacity: 1 }], 200); enter(); busy = false; return; }
 
     if (from < 0) {                                          // open the folder
       $('.owl').animate([{ transform: 'none' }, { transform: 'scale(1.05,.92)', offset: .25 }, { transform: 'translateY(-9%) scale(.97,1.05)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
       hearts($('.owl'), 5); await wait(260); body.classList.add('opened'); body.dataset.state = 'opening'; await wait(400);
-      pages.forEach((p, i) => { p.style.visibility = i === to ? 'visible' : 'hidden'; }); shadow(pages[to], true, 900); enter(to);
-      const a = turn(cover, true, 950); await a.finished; at = to; settle(); a.cancel(); $('.next').focus({ preventScroll: true });
+      pages.forEach((p, i) => { p.style.visibility = i === to ? 'visible' : 'hidden'; }); enter(to);
+      const clear = await turn(cover, true, to + 1); at = to; settle(); clear(); $('.next').focus({ preventScroll: true });
     } else if (closing) {                                    // and shut it again
-      cover.style.visibility = 'visible'; body.dataset.state = 'opening'; const a = turn(cover, false, 850); await a.finished; a.cancel(); at = -1; body.classList.remove('opened'); settle(); $('.open').focus({ preventScroll: true }); await wait(350);
+      cover.style.visibility = 'visible'; body.dataset.state = 'opening'; const clear = await turn(cover, false, 0); clear(); at = -1; body.classList.remove('opened'); settle(); $('.open').focus({ preventScroll: true }); await wait(350);
     } else {
       const forward = to > from, sheet = pages[forward ? from : to], under = pages[forward ? to : from];
-      sheet.style.visibility = under.style.visibility = 'visible'; sheet.style.zIndex = 50; shadow(under, forward, 850); if (forward) enter(to);
+      sheet.style.visibility = under.style.visibility = 'visible'; sheet.style.zIndex = 50; if (forward) enter(to);
       [...tabs.children].forEach((t, i) => i === to ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); body.dataset.page = pages[to].id;
-      const a = turn(sheet, forward, 850); await a.finished; at = to; settle(); a.cancel(); sheet.style.zIndex = pages.length - pages.indexOf(sheet); if (!forward) enter();
+      const clear = await turn(sheet, forward, to + 1); at = to; settle(); clear(); sheet.style.zIndex = pages.length - pages.indexOf(sheet); if (!forward) enter();
     }
     busy = false;
   }
@@ -88,7 +91,7 @@
   $('.spot').onclick = e => hearts(e.currentTarget, 9);
   $('.fireflies').innerHTML = Array.from({ length: 16 }, () => `<i style="left:${(Math.random() * 96 + 2).toFixed(1)}%;top:${(Math.random() * 72 + 16).toFixed(1)}%;animation-delay:${(-Math.random() * 9).toFixed(1)}s;animation-duration:${(6 + Math.random() * 6).toFixed(1)}s"></i>`).join('');
 
-  const start = pages.findIndex(p => '#' + p.id === location.hash); if (start >= 0) { at = start; body.classList.add('opened'); }
+  const start = pages.findIndex(p => '#' + p.id === location.hash); if (start >= 0) { at = start; body.classList.add('opened'); tuck(at + 1); }
   settle(); enter();
   addEventListener('hashchange', () => { const i = pages.findIndex(p => '#' + p.id === location.hash); if (i >= 0) go(i); });
 })();
