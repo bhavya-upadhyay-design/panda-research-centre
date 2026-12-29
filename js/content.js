@@ -35,14 +35,14 @@ window.CONTENT = {
     intro: 'Six foods were placed in front of the subject. Pick one and offer it to him.',
     start: 'He is ready. He has been ready for some time.',
     foods: [
-      { art: 'bamboo',    name: 'Bamboo',          love: 0, note: 'He sniffed it, thanked me, and put it in a vase.' },
-      { art: 'biscuit',   name: 'A biscuit',       love: 4, note: 'Gone before I could pick up my pencil.' },
-      { art: 'dumpling',  name: 'Dumplings',       love: 5, note: 'He ate six and reported eating two.' },
-      { art: 'noodles',   name: 'Noodles',         love: 5, note: 'The slurp was heard two trees away. He was proud of it.' },
-      { art: 'honey',     name: 'Honey',           love: 4, note: 'The paw went in. The paw did not come out for some time.' },
-      { art: 'plate',     name: 'Owl’s chips',     love: 6, note: 'He said he was not hungry. Then he ate mine.' },
+      { art: 'biryani',  name: 'Chicken biryani', love: 5, note: 'He went quiet for eleven minutes. I have never known peace like it.' },
+      { art: 'shawarma', name: 'Shawarma',        love: 5, note: 'He offered me a bite, then held on to it very tightly.' },
+      { art: 'gulab',    name: 'Gulab jamun',     love: 5, note: 'Round, soft and sweet. He may be eating a relative.' },
+      { art: 'mutton',   name: 'Mutton',          love: 5, note: 'The bone was returned to me spotless, as evidence.' },
+      { art: 'cake',     name: 'Cake',            love: 4, note: 'He asked for a small slice. We define small differently.' },
+      { art: 'cheeks',   name: 'Owl’s cheeks',    love: 6, note: 'Not technically food. I have explained this. He came back for seconds.' },
     ],
-    finding: 'His favourite food is whatever is on my plate. I now order extra.',
+    finding: 'His favourite food is my cheeks. Biryani came a very close second.',
   },
 
   sleeps: {

@@ -15,8 +15,8 @@
         <div class="ticks"><span>midnight</span><span>noon</span><span>midnight</span></div></div>`;
       const poses = {
         loaf: posed('loaf') + '<span class="zzz"><i>z</i><i>z</i><i>z</i></span>', burrito: posed('burrito') + '<span class="zzz"><i>z</i><i>z</i><i>z</i></span>',
-        awake: panda('closed', 'o'), eating: panda('happy', 'chew') + `<span class="in-paw">${ART.dumpling}</span>`,
-        thinking: panda('open', 'smile') + `<span class="thought">${ART.noodles}</span>`,
+        awake: panda('closed', 'o'), eating: panda('happy', 'chew') + `<span class="in-paw">${ART.shawarma}</span>`,
+        thinking: panda('open', 'smile') + `<span class="thought">${ART.biryani}</span>`,
         held: '<div class="held"><img src="assets/img/panda-laughing.webp" alt=""><img src="assets/img/owl-winking.webp" alt=""></div>',
       };
       const r = stage.querySelector('input'), act = stage.querySelector('.act'), out = stage.querySelector('output'); let pose;
@@ -34,7 +34,7 @@
       r.addEventListener('input', draw); draw();
     } },
 
-    eats: { thumb: `<div class="snacks">${ART.dumpling}${ART.honey}${ART.noodles}</div>`, build(stage, live) {
+    eats: { thumb: `<div class="snacks">${ART.biryani}${ART.gulab}${ART.shawarma}</div>`, build(stage, live) {
       stage.innerHTML = `${panda('open', 'smile')}<div class="tray">${D.eats.foods.map((f, i) => `<button type="button" data-i="${i}">${ART[f.art]}<span>${f.name}</span></button>`).join('')}</div>`;
       live.innerHTML = D.eats.start; const p = stage.querySelector('.panda'); let run = 0;
       stage.querySelector('.tray').addEventListener('click', async e => {
