@@ -66,8 +66,18 @@
   book.addEventListener('touchend', e => { if (!sok) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) { if (dx < 0) go(at + 1); else if (at >= 0) go(at - 1); } });
 
   /* Owl */
-  const look = $('.look'), svg = $('.owl svg'), quip = $('.quip'); let q = 0, qt;
-  addEventListener('pointermove', e => { if (at >= 0) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left - r.width * .43, y = e.clientY - r.top - r.height * .35, l = Math.hypot(x, y) || 1, m = Math.min(17, l / 9); look.style.transform = `translate(${x / l * m}px,${y / l * m}px)`; });
+  const look = $('.look'), head = $('.owl-head'), owl = $('.owl'), quip = $('.quip'); let q = 0, qt;
+  const want = { x: 0, y: 0 }, now = { x: 0, y: 0 }; let raf = 0, moved = 0;      // where Owl wants to look, and where the head has got to
+  const follow = () => {
+    now.x += (want.x - now.x) * .11; now.y += (want.y - now.y) * .11;
+    const m = 15 / Math.max(1, Math.hypot(want.x, want.y)); look.style.transform = `translate(${want.x * m}px,${want.y * m}px)`;         // eyes lead, in artwork units
+    if (!still.matches) head.style.transform = `perspective(900px) translate(${now.x * 1.3}%,${now.y * .9}%) rotateY(${now.x * 17}deg) rotateX(${now.y * -13}deg) rotate(${now.x * 8 + now.y * 2}deg)`;
+    raf = at < 0 && Math.abs(want.x - now.x) + Math.abs(want.y - now.y) > .002 ? requestAnimationFrame(follow) : 0;
+  };
+  const lookAt = (x, y) => { want.x = Math.max(-1, Math.min(1, x)); want.y = Math.max(-1, Math.min(1, y)); raf ||= requestAnimationFrame(follow); };
+  const track = e => { if (at >= 0) return; moved = Date.now(); const r = owl.getBoundingClientRect(), k = Math.max(260, r.width * .85); lookAt((e.clientX - r.left - r.width * .43) / k, (e.clientY - r.top - r.height * .34) / k); };
+  addEventListener('pointermove', track); addEventListener('pointerdown', track);
+  setInterval(() => { if (at < 0 && !still.matches && !document.hidden && Date.now() - moved > 4000) lookAt(Math.random() * 1.6 - .8, Math.random() * 1.2 - .5); }, 2600);   // no cursor, as on a phone: glance about
   $('.owl').onclick = () => { quip.textContent = CONTENT.owlQuips[q++ % CONTENT.owlQuips.length]; quip.classList.add('on'); clearTimeout(qt); qt = setTimeout(() => quip.classList.remove('on'), 3200);
     if (!still.matches) $('.owl').animate([{ transform: 'none' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'none' }], { duration: 520 }); };
 
