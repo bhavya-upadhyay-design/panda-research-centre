@@ -15,7 +15,7 @@ window.curl = (() => {
   }
 
   function shape(t, W, H, edge) {
-    const lift = Math.sin(Math.PI * clamp(t, 0, 1)), ang = mix(.5, -.1, 1 - (1 - t) ** 1.7) + Math.sin(t * 9) * .025;
+    const lift = Math.sin(Math.PI * clamp(t, 0, 1)), ang = mix(.44, -.1, 1 - (1 - t) ** 2.4) + Math.sin(t * 9) * .025;
     const base = clamp(W * .085, 30, 96) * (.5 + .6 * lift), tan = Math.tan(ang), reach = H / 2 * Math.abs(tan);
     const c = mix(W + reach + 6, -(base * 1.7 + reach + 8), t), cos = Math.cos(ang), sin = Math.sin(ang);
     const wrap = WRAP * clamp((1 - t) * 7, 0, 1);
@@ -39,7 +39,7 @@ window.curl = (() => {
 
   return function curl(book, sheet, { forward = true, ms = 1200, paper = '#f3e6cf' } = {}) {
     const W = book.clientWidth, H = book.clientHeight, rad = parseFloat(getComputedStyle(book).getPropertyValue('border-top-left-radius')) || 20, edge = outline(W, H, rad);
-    const M = 70, dpr = Math.min(devicePixelRatio || 1, 2), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'curl';
+    const M = 140, dpr = Math.min(devicePixelRatio || 1, 2), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'curl';
     cv.width = (W + M * 2) * dpr; cv.height = (H + M * 2) * dpr; cv.style.cssText = `left:${-M}px;top:${-M}px;width:${W + M * 2}px;height:${H + M * 2}px`; book.append(cv);
     const tex = grain.complete && grain.naturalWidth ? g.createPattern(grain, 'repeat') : null;
     const trace = p => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
