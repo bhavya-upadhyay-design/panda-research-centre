@@ -15,7 +15,7 @@ window.curl = (() => {
   }
 
   function shape(t, W, H, edge) {
-    const lift = Math.sin(Math.PI * clamp(t, 0, 1)), ang = mix(.44, -.1, 1 - (1 - t) ** 2.4) + Math.sin(t * 9) * .025;
+    const lift = Math.sin(Math.PI * clamp(t, 0, 1)), ang = mix(.44, -.035, 1 - (1 - t) ** 2.4) + Math.sin(t * 9) * .025;
     const base = clamp(W * .085, 30, 96) * (.5 + .6 * lift), tan = Math.tan(ang), reach = H / 2 * Math.abs(tan);
     const c = mix(W + reach + 6, -(base * 1.7 + reach + 8), t), cos = Math.cos(ang), sin = Math.sin(ang);
     const wrap = WRAP * clamp((1 - t) * 7, 0, 1);
