@@ -1,0 +1,84 @@
+/* The folder itself: cover, page flips, tabs, and Owl's wandering eyes. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), body = document.body, book = $('.book'), cover = $('.cover');
+  const pages = [...document.querySelectorAll('.page')], tabs = $('.tabs'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = -1, busy = false;                                 // -1 is the cover
+  document.querySelectorAll('[data-art]').forEach(e => { e.innerHTML = ART[e.dataset.art]; });
+
+  pages.forEach((p, i) => {
+    p.style.zIndex = pages.length - i;
+    const back = document.createElement('div'); back.className = 'reverse'; back.setAttribute('aria-hidden', 'true'); p.append(back);
+    const sh = document.createElement('div'); sh.className = 'shade'; $('.paper', p).append(sh);
+    const t = document.createElement('button'); t.type = 'button'; t.textContent = p.dataset.tab; t.onclick = () => go(i); tabs.append(t);
+  });
+
+  function settle() {
+    body.dataset.state = at < 0 ? 'cover' : 'open'; body.dataset.page = at < 0 ? '' : pages[at].id;
+    pages.forEach((p, i) => { p.classList.toggle('here', i === at); p.inert = i !== at; p.style.visibility = i === at || (at < 0 && i === 0) ? 'visible' : 'hidden'; });
+    [...tabs.children].forEach((t, i) => i === at ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+    cover.inert = at >= 0; cover.style.visibility = at < 0 ? 'visible' : 'hidden';
+    tabs.inert = $('.pager').inert = $('.flip-top').inert = at < 0;
+    const last = at === pages.length - 1; $('.next').setAttribute('aria-label', last ? 'Close the folder' : 'Next page'); $('.prev').setAttribute('aria-label', at === 0 ? 'Back to the cover' : 'Previous page');
+    try { history.replaceState(null, '', at < 0 ? location.pathname + location.search : '#' + pages[at].id); } catch {}
+  }
+
+  const turn = (el, forward, ms) => {
+    // a sheet bends a little as it lifts, then lands flat on the far side
+    const k = [
+      { transform: 'rotateY(0deg) skewY(0deg)', offset: 0 }, { transform: 'rotateY(-42deg) skewY(-2.4deg)', offset: .28 },
+      { transform: 'rotateY(-104deg) skewY(-3.4deg)', offset: .6 }, { transform: 'rotateY(-180deg) skewY(0deg)', offset: 1 }];
+    return el.animate(forward ? k : k.slice().reverse().map(f => ({ ...f, offset: 1 - f.offset })), { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+  };
+  const shadow = (p, on, ms) => $('.shade', p).animate([{ opacity: on ? .5 : 0 }, { opacity: on ? 0 : .5 }], { duration: ms, easing: 'ease-out' });
+
+  async function go(to) {
+    if (busy || to === at) return; if (to >= pages.length) to = -1; if (to < -1 || to === at) return;
+    busy = true; window.closeNote(false); const from = at, closing = to < 0;
+    if (to >= 0) $('.paper', pages[to]).scrollTop = 0;
+    if (still.matches) { at = to; body.classList.toggle('opened', at >= 0); settle(); (at < 0 ? cover : pages[at]).animate([{ opacity: 0 }, { opacity: 1 }], 200); enter(); busy = false; return; }
+
+    if (from < 0) {                                          // open the folder
+      $('.owl').animate([{ transform: 'none' }, { transform: 'scale(1.05,.92)', offset: .25 }, { transform: 'translateY(-9%) scale(.97,1.05)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+      hearts($('.owl'), 5); await wait(260); body.classList.add('opened'); body.dataset.state = 'opening'; await wait(400);
+      pages.forEach((p, i) => { p.style.visibility = i === to ? 'visible' : 'hidden'; }); shadow(pages[to], true, 900); enter(to);
+      const a = turn(cover, true, 950); await a.finished; at = to; settle(); a.cancel(); $('.next').focus({ preventScroll: true });
+    } else if (closing) {                                    // and shut it again
+      cover.style.visibility = 'visible'; body.dataset.state = 'opening'; const a = turn(cover, false, 850); await a.finished; a.cancel(); at = -1; body.classList.remove('opened'); settle(); $('.open').focus({ preventScroll: true }); await wait(350);
+    } else {
+      const forward = to > from, sheet = pages[forward ? from : to], under = pages[forward ? to : from];
+      sheet.style.visibility = under.style.visibility = 'visible'; sheet.style.zIndex = 50; shadow(under, forward, 850); if (forward) enter(to);
+      [...tabs.children].forEach((t, i) => i === to ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); body.dataset.page = pages[to].id;
+      const a = turn(sheet, forward, 850); await a.finished; at = to; settle(); a.cancel(); sheet.style.zIndex = pages.length - pages.indexOf(sheet); if (!forward) enter();
+    }
+    busy = false;
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function enter(i = at) { pages.forEach((p, j) => { if (j !== i) p.classList.remove('seen'); }); if (i >= 0) requestAnimationFrame(() => pages[i].classList.add('seen')); }
+
+  $('.open').onclick = () => go(0); $('.next').onclick = $('.flip-top').onclick = () => go(at + 1); $('.prev').onclick = () => go(at - 1);
+  addEventListener('keydown', e => {
+    if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape' && window.noteOpen()) return window.closeNote();
+    if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft' && at >= 0) go(at - 1);
+  });
+  let sx, sy, sok;
+  book.addEventListener('touchstart', e => { sok = e.touches.length === 1 && !e.target.closest('input,.hold') && !window.noteOpen(); sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  book.addEventListener('touchend', e => { if (!sok) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) { if (dx < 0) go(at + 1); else if (at >= 0) go(at - 1); } });
+
+  /* Owl */
+  const look = $('.look'), svg = $('.owl svg'), quip = $('.quip'); let q = 0, qt;
+  addEventListener('pointermove', e => { if (at >= 0) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left - r.width * .43, y = e.clientY - r.top - r.height * .35, l = Math.hypot(x, y) || 1, m = Math.min(17, l / 9); look.style.transform = `translate(${x / l * m}px,${y / l * m}px)`; });
+  $('.owl').onclick = () => { quip.textContent = CONTENT.owlQuips[q++ % CONTENT.owlQuips.length]; quip.classList.add('on'); clearTimeout(qt); qt = setTimeout(() => quip.classList.remove('on'), 3200);
+    if (!still.matches) $('.owl').animate([{ transform: 'none' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'none' }], { duration: 520 }); };
+
+  /* small pleasures */
+  const pair = $('.pair'); pair.onclick = () => { pair.classList.add('close'); hearts(pair, 7); setTimeout(() => pair.classList.remove('close'), 1500); };
+  const plate = $('.plate'); let c = 0; plate.onclick = () => { const cap = CONTENT.plateCaptions; $('.caption').textContent = cap[++c % cap.length]; crumbs(plate, .62, .72);
+    if (!still.matches) $('img', plate).animate([{ transform: 'none' }, { transform: 'scale(1.03,.965)' }, { transform: 'none' }, { transform: 'scale(1.025,.97)' }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' }); };
+  $('.spot').onclick = e => hearts(e.currentTarget, 9);
+  $('.fireflies').innerHTML = Array.from({ length: 16 }, () => `<i style="left:${(Math.random() * 96 + 2).toFixed(1)}%;top:${(Math.random() * 72 + 16).toFixed(1)}%;animation-delay:${(-Math.random() * 9).toFixed(1)}s;animation-duration:${(6 + Math.random() * 6).toFixed(1)}s"></i>`).join('');
+
+  const start = pages.findIndex(p => '#' + p.id === location.hash); if (start >= 0) { at = start; body.classList.add('opened'); }
+  settle(); enter();
+  addEventListener('hashchange', () => { const i = pages.findIndex(p => '#' + p.id === location.hash); if (i >= 0) go(i); });
+})();

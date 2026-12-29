@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7efdf">
+<title>Panda Research Centre</title>
+<meta name="claude:search" content="A playful illustrated field journal kept by Professor Owl about one very round panda. Open the folder, flip its pages, read interactive field observations on what the panda does, eats and sounds like, and tap through a short comic. Hand-drawn storybook look on warm paper.">
+<link rel="icon" href="assets/img/duo-small.webp">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="cover">
+
+<div class="botanicals" aria-hidden="true">
+  <div class="plant plant-a" data-art="fern"></div>
+  <div class="plant plant-b" data-art="sprig"></div>
+  <div class="plant plant-c" data-art="berries"></div>
+</div>
+
+<header>
+  <button class="pair" type="button" aria-label="Move the panda and the owl closer together">
+    <span class="bond"><img src="assets/img/bar.svg" alt="" width="52" height="14"></span>
+    <span class="face face-panda"><span><img src="assets/img/duo-small.webp" alt=""></span></span>
+    <span class="face face-owl"><span><img src="assets/img/duo-small.webp" alt=""></span></span>
+  </button>
+</header>
+
+<main class="desk">
+  <nav class="tabs" aria-label="Pages in this folder"></nav>
+  <button class="btn flip-top" type="button">Flip page <img src="assets/img/arrow-right.svg" alt="" width="20" height="20"></button>
+
+  <div class="book">
+
+    <!-- Add a page: copy a <section class="page">, give it an id and a data-tab. Tabs, arrows and flips follow by themselves. -->
+
+    <section class="page" id="specimen" data-tab="Specimen" aria-label="Meet the specimen">
+      <div class="paper specimen">
+        <h1>Meet the specimen</h1>
+        <button class="plate" type="button" aria-label="Offer the panda a bite">
+          <span class="caption" aria-live="polite">round and remarkable</span>
+          <img src="assets/img/panda-biscuit.webp" alt="A very round panda eating a biscuit, with crumbs on his cheek">
+        </button>
+        <div class="facts">
+          <div class="name"><h2>Panda P</h2><p>Scientific name: Cuticus maximus</p></div>
+          <dl>
+            <div><dt>Distinguishing features</dt><dd>Soft cheeks, roundness, a face that gets away with everything.</dd></div>
+            <div><dt>Ideal natural habitat</dt><dd>Within hugging distance of Owl.</dd></div>
+            <div><dt>Known abilities</dt><dd>Making owl’s everyday feel lighter.</dd></div>
+          </dl>
+        </div>
+        <div class="meter meter-hug"><span>Huggability</span><span>∞</span><i><b style="--v:100%"></b></i></div>
+        <div class="meter meter-cute"><span>Cuteness</span><span>99.9%</span><i><b style="--v:99.73%"></b></i></div>
+      </div>
+    </section>
+
+    <section class="page" id="observations" data-tab="Field observations" aria-label="Field observations">
+      <div class="paper observations">
+        <div class="notes-head">
+          <h1>Field observations</h1>
+          <p>Three months of careful watching. He noticed on day one and asked if I had snacks.</p>
+        </div>
+        <div class="notes"></div>
+        <article class="sheet" hidden></article>
+      </div>
+    </section>
+
+    <section class="page" id="comic" data-tab="Comic" aria-label="Comic: The case of the missing biscuit">
+      <div class="paper comic">
+        <h1>The case of the missing biscuit</h1>
+        <p class="hint" aria-live="polite">Tap the first picture to begin.</p>
+        <div class="strip"></div>
+      </div>
+    </section>
+
+    <section class="page" id="fin" data-tab="Fin" aria-label="Fin">
+      <div class="paper fin">
+        <img class="scene" src="assets/img/fin.webp" alt="The panda and the owl sharing a pot of honey on a branch at dusk">
+        <div class="fireflies" aria-hidden="true"></div>
+        <button class="spot" type="button" aria-label="Send a little love to the panda and the owl"></button>
+        <div class="fin-text"><h1>fin.</h1><p>stay tuned for more research material</p></div>
+      </div>
+    </section>
+
+    <section class="cover" aria-label="Introduction">
+      <div class="cover-front">
+        <div class="hello">
+          <h1>Hi!<br>My name is B. A wise owl.</h1>
+          <p>For the past 3 months I have conducted a field research on a panda that I am very fond of.</p>
+        </div>
+        <button class="owl" type="button" aria-label="Poke the owl">
+          <img src="assets/img/owl.webp" alt="A small round owl wearing spectacles and a pink knitted scarf">
+          <svg viewBox="0 0 1254 1254" aria-hidden="true">
+            <g fill="#fae8d1"><circle cx="472" cy="463" r="37"/><circle cx="617" cy="403" r="37"/></g>
+            <g class="look" fill="#26312f"><g class="blink"><ellipse cx="470" cy="463" rx="26" ry="29"/><circle cx="478" cy="449" r="4.5" fill="#fae8d1"/></g><g class="blink"><ellipse cx="616" cy="403" rx="26" ry="29"/><circle cx="621" cy="389" r="4.5" fill="#fae8d1"/></g></g>
+          </svg>
+        </button>
+        <p class="quip" aria-live="polite"></p>
+        <button class="btn open" type="button">Get introduced to him <img src="assets/img/arrow-dark.svg" alt="" width="20" height="20"></button>
+      </div>
+      <div class="cover-back" aria-hidden="true"></div>
+    </section>
+  </div>
+</main>
+
+<nav class="pager" aria-label="Turn pages">
+  <button class="btn prev" type="button" aria-label="Previous page"><img src="assets/img/arrow-left.svg" alt="" width="20" height="20"></button>
+  <button class="btn next" type="button" aria-label="Next page"><img src="assets/img/arrow-right.svg" alt="" width="20" height="20"></button>
+</nav>
+
+<script src="js/art.js"></script>
+<script src="js/content.js"></script>
+<script src="js/observations.js"></script>
+<script src="js/comic.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
